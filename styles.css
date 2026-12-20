@@ -1008,3 +1008,500 @@ body.demo-mode .learn-card {
     grid-template-columns: 1fr;
   }
 }
+
+/* Top View Mode Switch (Visualizers vs Half-Yearly Revision) */
+.mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  padding: 0.2rem;
+  border-radius: 999px;
+}
+
+.mode-tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.79rem;
+  font-weight: 700;
+  padding: 0.32rem 0.85rem;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mode-tab:hover {
+  color: var(--ink);
+}
+
+.mode-tab.is-active {
+  background: var(--surface);
+  color: var(--cobalt);
+  box-shadow: 0 1px 3px rgba(23, 32, 46, 0.1);
+}
+
+/* Revision Mode full-width layout */
+body.revision-mode .app-layout {
+  grid-template-columns: 1fr;
+}
+
+body.revision-mode .sidebar,
+body.revision-mode .mobile-menu-btn,
+body.revision-mode #btn-hide-ans,
+body.revision-mode #btn-demo {
+  display: none;
+}
+
+.revision-view[hidden],
+.workspace[hidden] {
+  display: none;
+}
+
+/* Half-Yearly Exam Revision Hub */
+.revision-view {
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.rev-banner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.rev-banner-copy h1 {
+  margin: 0.2rem 0 0;
+  font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.rev-banner-copy p {
+  margin: 0.25rem 0 0;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+.rev-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.rev-topic-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.rev-topic-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 0.9rem;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.rev-topic-btn:hover {
+  border-color: var(--border-strong);
+  background: #fbfaf7;
+}
+
+.rev-topic-btn.is-active {
+  border-color: var(--cobalt);
+  background: #f4f8fd;
+  box-shadow: 0 2px 10px rgba(29, 95, 167, 0.1);
+}
+
+.rev-topic-num {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--cobalt);
+}
+
+.rev-topic-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.rev-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.rev-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+}
+
+.rev-card-head h2 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.rev-card-sub {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+/* Signature Red & Green Inline Highlight Boxes */
+.tok-g {
+  display: inline-block;
+  padding: 0.02rem 0.34rem;
+  margin: 0 0.04rem;
+  border-radius: 5px;
+  background: var(--teal-soft);
+  border: 1px solid rgba(24, 122, 110, 0.42);
+  color: #115e54;
+  font-weight: 700;
+}
+
+.tok-r {
+  display: inline-block;
+  padding: 0.02rem 0.34rem;
+  margin: 0 0.04rem;
+  border-radius: 5px;
+  background: var(--coral-soft);
+  border: 1px solid rgba(196, 74, 50, 0.42);
+  color: #9e311d;
+  font-weight: 700;
+}
+
+/* Section 1: Compact Formula Cheat Sheet Grid */
+.rev-rules-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.rev-rule-item {
+  background: #faf9f6;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.7rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+
+.rev-rule-name {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--cobalt);
+}
+
+.rev-rule-formula {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.rev-rule-note {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+/* Section 2: Signature Red Box (Wrong) vs Green Box (Right) Exam Traps */
+.rev-traps-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.rev-trap-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.75rem;
+  background: #faf9f6;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.rev-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.rev-box-red {
+  background: var(--coral-soft);
+  border: 1.5px solid rgba(196, 74, 50, 0.48);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.6rem;
+}
+
+.rev-box-green {
+  background: var(--teal-soft);
+  border: 1.5px solid rgba(24, 122, 110, 0.48);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.6rem;
+}
+
+.rev-box-tag {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.2rem;
+}
+
+.rev-box-red .rev-box-tag {
+  color: #9e311d;
+}
+
+.rev-box-green .rev-box-tag {
+  color: #115e54;
+}
+
+.rev-box-math {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+.rev-trap-why {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  line-height: 1.42;
+}
+
+/* Section 3: Step-by-Step Worked Examples */
+.rev-examples-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.rev-ex-card {
+  background: #faf9f6;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.rev-ex-lvl {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--cobalt);
+  background: var(--cobalt-soft);
+  align-self: flex-start;
+  padding: 0.12rem 0.46rem;
+  border-radius: 6px;
+}
+
+.rev-ex-prompt {
+  margin: 0;
+  font-size: 0.79rem;
+  color: var(--ink-muted);
+}
+
+.rev-ex-expr {
+  font-family: var(--font-mono);
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.65rem;
+}
+
+.rev-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.rev-step-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3.5px solid var(--teal);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.62rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.rev-step-math {
+  font-family: var(--font-mono);
+  font-size: 0.81rem;
+  font-weight: 600;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.rev-step-exp {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+/* Section 4: Mini Exam Drill */
+.rev-drill-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.rev-drill-item {
+  background: #faf9f6;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.rev-drill-q {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.rev-drill-opts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.rev-drill-opt {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.45rem 0.35rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.14s ease;
+}
+
+.rev-drill-opt:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-subtle);
+}
+
+.rev-drill-opt.is-correct {
+  background: var(--teal-soft);
+  border: 1.5px solid rgba(24, 122, 110, 0.7);
+  color: #115e54;
+}
+
+.rev-drill-opt.is-wrong {
+  background: var(--coral-soft);
+  border: 1.5px solid rgba(196, 74, 50, 0.7);
+  color: #9e311d;
+}
+
+.rev-drill-fb {
+  margin: 0;
+  font-size: 0.77rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius-sm);
+  line-height: 1.42;
+}
+
+.rev-drill-fb.is-green {
+  background: var(--teal-soft);
+  border: 1px solid rgba(24, 122, 110, 0.35);
+  color: #115e54;
+}
+
+.rev-drill-fb.is-red {
+  background: var(--coral-soft);
+  border: 1px solid rgba(196, 74, 50, 0.35);
+  color: #9e311d;
+}
+
+.rev-score-pill {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.24rem 0.65rem;
+  border-radius: 999px;
+  background: var(--teal-soft);
+  color: #115e54;
+  border: 1px solid rgba(24, 122, 110, 0.35);
+}
+
+@media (max-width: 960px) {
+  .rev-examples-list {
+    grid-template-columns: 1fr;
+  }
+
+  .rev-rules-grid,
+  .rev-traps-grid,
+  .rev-drill-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .rev-topic-tabs {
+    grid-template-columns: 1fr;
+  }
+
+  .rev-pair {
+    grid-template-columns: 1fr;
+  }
+
+  .mode-tab {
+    padding: 0.28rem 0.58rem;
+    font-size: 0.73rem;
+  }
+}
+

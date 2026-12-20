@@ -17,6 +17,8 @@ window.HKMath.UI = {
   en: {
     brandTitle: "HK Math Lab",
     brandSub: "S1–S6 · Core, M1 & M2 (41 Topics)",
+    navViz: "Visualizers",
+    navRev: "Half-Yearly Revision",
     searchPlaceholder: "Search 41 topics (e.g. Poisson, Matrix)...",
     allGrades: "All",
     hideValues: "Hide Values",
@@ -44,6 +46,8 @@ window.HKMath.UI = {
   yue: {
     brandTitle: "HK Math Lab · 數學實驗室",
     brandSub: "中一至中六 · 必修、M1 及 M2（41 個課題）",
+    navViz: "互動圖表",
+    navRev: "期中試溫習",
     searchPlaceholder: "搜尋 41 個課題（如：矩陣、泊松）...",
     allGrades: "全部",
     hideValues: "遮蓋答案",

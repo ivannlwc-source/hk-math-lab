@@ -27,10 +27,15 @@
           <span class="brand-mark" aria-hidden="true">∫</span>
           <span class="brand-text">
             <span class="brand-title" data-i18n="brandTitle">HK Math Lab</span>
-            <span class="brand-sub" data-i18n="brandSub">S1–S3 · 16 Interactive Topics</span>
+            <span class="brand-sub" data-i18n="brandSub">S1–S6 · 41 Topics</span>
           </span>
         </a>
       </div>
+
+      <nav class="mode-switch" role="tablist" aria-label="App view">
+        <button type="button" role="tab" class="mode-tab is-active" data-view="viz" id="nav-view-viz" data-i18n="navViz">Visualizers</button>
+        <button type="button" role="tab" class="mode-tab" data-view="revision" id="nav-view-rev" data-i18n="navRev">Half-Yearly Exam</button>
+      </nav>
 
       <div class="header-actions">
         <button type="button" class="pill-btn" id="btn-hide-ans" aria-pressed="false">
@@ -74,7 +79,7 @@
 
     <!-- Main Interactive Workspace -->
     <main class="main-shell">
-      <div class="workspace">
+      <div class="workspace" id="viz-workspace">
         <!-- Canvas Stage -->
         <section class="stage-card" aria-live="polite">
           <div class="stage-head">
@@ -156,6 +161,9 @@
         </aside>
       </div>
 
+      <!-- Half-Yearly Exam Revision Hub (3 Junior Topics) -->
+      <section class="revision-view" id="revision-view" hidden aria-live="polite"></section>
+
       <footer class="site-footer">
         <p data-i18n="footerText">
           HK Math Lab · Hong Kong S1–S3, HKDSE Core, M1 &amp; M2 bilingual visualizers · Plain HTML, CSS &amp; Canvas JS.
@@ -169,6 +177,7 @@
   <script src="js/i18n.js"></script>
   <script src="js/i18n-dse.js"></script>
   <script src="js/pedagogy.js"></script>
+  <script src="js/revision-data.js"></script>
   <script src="js/viz-number.js"></script>
   <script src="js/viz-geometry.js"></script>
   <script src="js/viz-data.js"></script>
@@ -177,6 +186,7 @@
   <script src="js/viz-dse-core-data.js"></script>
   <script src="js/viz-dse-m1.js"></script>
   <script src="js/viz-dse-m2.js"></script>
+  <script src="js/revision.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

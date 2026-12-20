@@ -5,21 +5,26 @@
 (() => {
   "use strict";
 
-  const { TOPICS, STRANDS, UI, PEDAGOGY, visualizers, core } = window.HKMath;
+  const { TOPICS, STRANDS, UI, PEDAGOGY, visualizers, core, revision } = window.HKMath;
 
-  // Read optional initial #topic=<id>&lang=<en|yue> from URL hash
+  // Read optional initial #view=revision&rev=indices&lang=yue OR #topic=m1_diff&lang=en
   const readHash = () => {
     const raw = (window.location.hash || "").replace(/^#/, "");
     const params = new URLSearchParams(raw);
+    const hView = params.get("view") === "revision" ? "revision" : "viz";
+    const hRev = params.get("rev");
     const hTopic = params.get("topic");
     const hLang = params.get("lang");
     return {
+      view: hView,
+      rev: hRev || "indices",
       topic: TOPICS.some((t) => t.id === hTopic) ? hTopic : TOPICS[0].id,
       lang: hLang === "yue" || hLang === "en" ? hLang : "en",
     };
   };
 
   const initial = readHash();
+  let activeView = initial.view;
   let lang = initial.lang;
   let activeId = initial.topic;
   let trackFilter = "all";
@@ -28,6 +33,7 @@
   let hideAns = false;
   let activeLearnTab = "hints";
   let dragTarget = null;
+  if (revision && initial.rev) revision.setActiveId(initial.rev);
 
   const states = {};
   const quizPicked = {};
@@ -50,15 +56,61 @@
   const topicListEl = document.getElementById("topic-list");
   const controlsEl = document.getElementById("controls-body");
   const readoutsEl = document.getElementById("readout-grid");
+  const vizWorkspaceEl = document.getElementById("viz-workspace");
+  const revViewEl = document.getElementById("revision-view");
 
   let width = 800;
   let height = 500;
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
   function syncHash() {
-    const next = `#topic=${encodeURIComponent(activeId)}&lang=${lang}`;
+    const next =
+      activeView === "revision"
+        ? `#view=revision&rev=${encodeURIComponent(revision ? revision.getActiveId() : "indices")}&lang=${lang}`
+        : `#topic=${encodeURIComponent(activeId)}&lang=${lang}`;
     if (window.location.hash !== next) {
       history.replaceState(null, "", next);
+    }
+  }
+
+  function renderRevision() {
+    if (!revision || !revViewEl) return;
+    revision.render(revViewEl, lang, {
+      onChangeTopic: () => syncHash(),
+      onOpenVisualizer: (vizId) => {
+        activeView = "viz";
+        selectTopic(vizId);
+        renderViewMode();
+      },
+      onCopyLink: (btn, normalTxt, copiedTxt) => {
+        syncHash();
+        const url = window.location.href;
+        const done = () => {
+          btn.textContent = copiedTxt;
+          setTimeout(() => { btn.textContent = normalTxt; }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(done).catch(() => window.prompt("Copy link:", url));
+        } else {
+          window.prompt("Copy link:", url);
+        }
+      },
+    });
+  }
+
+  function renderViewMode() {
+    const isRev = activeView === "revision";
+    document.body.classList.toggle("revision-mode", isRev);
+    vizWorkspaceEl.hidden = isRev;
+    revViewEl.hidden = !isRev;
+    document.querySelectorAll(".mode-tab").forEach((b) =>
+      b.classList.toggle("is-active", b.dataset.view === activeView)
+    );
+    syncHash();
+    if (isRev) {
+      renderRevision();
+    } else {
+      setTimeout(resizeCanvas, 20);
     }
   }
 
@@ -67,6 +119,7 @@
   }
 
   function resizeCanvas() {
+    if (activeView === "revision") return;
     const rect = wrap.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -324,6 +377,13 @@
   canvas.addEventListener("pointercancel", endDrag);
 
   // Header & Nav Controls
+  document.querySelectorAll(".mode-tab").forEach((b) =>
+    b.addEventListener("click", () => {
+      activeView = b.dataset.view;
+      renderViewMode();
+    })
+  );
+
   document.querySelectorAll(".lang-btn").forEach((b) =>
     b.addEventListener("click", () => {
       lang = b.dataset.lang;
@@ -333,7 +393,8 @@
       renderHeaderMeta();
       rebuildControls();
       renderLearningCard();
-      draw();
+      if (activeView === "revision") renderRevision();
+      else draw();
     })
   );
 
@@ -412,6 +473,7 @@
 
   // Teacher Classroom Keyboard Shortcuts (H=Hide, D=Demo, R=Reset, Left/Right=Topics)
   window.addEventListener("keydown", (e) => {
+    if (activeView === "revision") return;
     const tag = (e.target && e.target.tagName) || "";
     if (tag === "INPUT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === "h" || e.key === "H") { document.getElementById("btn-hide-ans").click(); }
@@ -434,11 +496,10 @@
   window.addEventListener("resize", resizeCanvas);
 
   // Boot
-  syncHash();
   renderUIStatic();
   renderSidebar();
   renderHeaderMeta();
   rebuildControls();
   renderLearningCard();
-  resizeCanvas();
+  renderViewMode();
 })();
