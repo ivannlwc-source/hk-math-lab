@@ -1,7 +1,7 @@
 /* HK Math Lab (S1–S6) — Extended Part M2: Algebra & Calculus (5 topics) */
 (() => {
   "use strict";
-  const { C, fmt, signed, clamp, roundHalf, sliderHTML, segHTML, drawGrid, drawPoint, drawArrow, drawPillTag } =
+  const { C, fmt, signed, clamp, roundHalf, sliderHTML, segHTML, drawGrid, drawPoint, drawArrow, drawPillTag, drawMaskedTag, drawPanelFrame, drawSubGrid } =
     window.HKMath.core;
   const V = window.HKMath.visualizers;
 
@@ -50,6 +50,8 @@
         ctx.restore();
         drawPoint(ctx, ox + x0 * sc, oy - y0 * sc, C.cobalt, 7, "P", -16, 16, opts.demo);
         drawPoint(ctx, ox + (x0 + s.h) * sc, oy - y1 * sc, C.coral, 7, "Q(x₀+h)", 8, -14, opts.demo);
+        if (opts.hideAns) drawMaskedTag(ctx, w / 2, 30, "slope = ?");
+        else drawPillTag(ctx, w / 2, 30, `Secant = ${fmt(secM, 3)}  →  Tangent = ${fmt(exactM, 3)}`, C.teal, "#f2faf8");
         return {
           eqMain: `[f(x₀ + h) − f(x₀)] / h = ${fmt(secM, 3)}`,
           eqSub: `Exact limit f′(1.2) = ${fmt(exactM, 3)}`,
@@ -75,8 +77,8 @@
         }
         ctx.stroke(); ctx.restore();
         const val = sinc(s.x);
-        drawPoint(ctx, ox + s.x * sc * 0.85, oy - val * sc * 0.85, C.coral, 7, `(${fmt(s.x, 2)}, ${fmt(val, 4)})`, 10, -14, opts.demo);
-        drawPoint(ctx, ox, oy - sc * 0.85, C.teal, 6, "limit = 1", 10, -12, opts.demo);
+        drawPoint(ctx, ox + s.x * sc * 0.85, oy - val * sc * 0.85, C.coral, 7, opts.hideAns ? "P" : `(${fmt(s.x, 2)}, ${fmt(val, 4)})`, 10, -14, opts.demo);
+        drawPoint(ctx, ox, oy - sc * 0.85, C.teal, 6, opts.hideAns ? "limit = ?" : "limit = 1", 10, -12, opts.demo);
         return {
           eqMain: `lim (x → 0) sin(x) / x = 1`,
           eqSub: `At x = ${fmt(s.x, 2)} rad: sin(x)/x = ${fmt(val, 5)}`,
@@ -96,7 +98,7 @@
   };
 
   // ---------------------------------------------------------------------------
-  // M2-2. Chain & Product Rule (e^kx, ln x, sin kx)
+  // M2-2. Chain & Product Rule (2 Synchronized Stacked Figures: f(x) & f'(x))
   // ---------------------------------------------------------------------------
   V.m2_chain = {
     defaultState: { fn: "sin", k: 2, x0: 0.7 },
@@ -116,25 +118,54 @@
     draw(ctx, w, h, s, lang, opts) {
       const f = (x) => s.fn === "sin" ? Math.sin(s.k * x) : s.fn === "exp" ? Math.exp(0.5 * s.k * x) : x * Math.exp(-0.5 * x);
       const fp = (x) => s.fn === "sin" ? s.k * Math.cos(s.k * x) : s.fn === "exp" ? 0.5 * s.k * Math.exp(0.5 * s.k * x) : (1 - 0.5 * x) * Math.exp(-0.5 * x);
-      const sc = Math.min(w / 7, h / 7.5), ox = w * 0.42, oy = h * 0.56;
-      const xMin = -ox / sc, xMax = (w - ox) / sc;
-      drawGrid(ctx, w, h, ox, oy, sc, xMin, xMax, (oy - h) / sc, oy / sc, { demo: opts.demo });
-      const plot = (fn, col, lw, dash) => {
-        ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; if (dash) ctx.setLineDash([6, 4]);
+      const fTitle = s.fn === "sin" ? `sin(${fmt(s.k, 1)}x)` : s.fn === "exp" ? `e^(${fmt(0.5 * s.k, 2)}x)` : "x·e^(−0.5x)";
+
+      const pad = 10, gap = 10, panelH = (h - pad * 2 - gap) / 2;
+      const r1 = drawPanelFrame(ctx, pad, pad, w - pad * 2, panelH, lang === "yue" ? `圖 1：原函數 y = ${fTitle} 與切線` : `Fig 1: Original y = ${fTitle} & Tangent`, C.cobalt);
+      const r2 = drawPanelFrame(ctx, pad, pad + panelH + gap, w - pad * 2, panelH, lang === "yue" ? "圖 2：導函數 y = f′(x)" : "Fig 2: Derivative y = f′(x)", C.teal);
+
+      const xMin = -2.2, xMax = 3.2;
+      const scX = r1.w / (xMax - xMin);
+      const ox = r1.x + (-xMin) * scX;
+
+      const ySpan1 = s.fn === "exp" ? 6 : 3.2;
+      const ySpan2 = s.fn === "sin" ? Math.max(3.5, s.k * 2.5) : s.fn === "exp" ? 6 : 3;
+      const oy1 = s.fn === "exp" ? r1.y + r1.h * 0.82 : r1.y + r1.h * 0.52;
+      const oy2 = s.fn === "exp" ? r2.y + r2.h * 0.82 : r2.y + r2.h * 0.52;
+      const scY1 = r1.h / ySpan1, scY2 = r2.h / ySpan2;
+
+      drawSubGrid(ctx, r1, ox, oy1, scX, scY1, xMin, xMax, -3, 5);
+      drawSubGrid(ctx, r2, ox, oy2, scX, scY2, xMin, xMax, -4, 5);
+
+      const plotIn = (rect, oy, scY, fn, col) => {
+        ctx.save(); ctx.beginPath(); ctx.rect(rect.x, rect.y, rect.w, rect.h); ctx.clip();
+        ctx.strokeStyle = col; ctx.lineWidth = opts.demo ? 3.2 : 2.6;
         ctx.beginPath(); let st = false;
-        for (let i = 0; i <= 220; i++) {
-          const x = xMin + ((xMax - xMin) * i) / 220;
-          const y = fn(x); if (Math.abs(y) > 20) { st = false; continue; }
-          if (!st) { ctx.moveTo(ox + x * sc, oy - y * sc); st = true; } else ctx.lineTo(ox + x * sc, oy - y * sc);
+        for (let i = 0; i <= 200; i++) {
+          const x = xMin + ((xMax - xMin) * i) / 200;
+          const y = fn(x); if (Math.abs(y) > 25) { st = false; continue; }
+          if (!st) { ctx.moveTo(ox + x * scX, oy - y * scY); st = true; } else ctx.lineTo(ox + x * scX, oy - y * scY);
         }
         ctx.stroke(); ctx.restore();
       };
-      plot(f, C.cobalt, 2.8, false);
-      plot(fp, C.teal, 2, true);
+      plotIn(r1, oy1, scY1, f, C.cobalt);
+      plotIn(r2, oy2, scY2, fp, C.teal);
+
       const y0 = f(s.x0), m0 = fp(s.x0);
-      ctx.save(); ctx.strokeStyle = C.coral; ctx.lineWidth = 2.4;
-      ctx.beginPath(); ctx.moveTo(ox + (s.x0 - 0.9) * sc, oy - (y0 - 0.9 * m0) * sc); ctx.lineTo(ox + (s.x0 + 0.9) * sc, oy - (y0 + 0.9 * m0) * sc); ctx.stroke(); ctx.restore();
-      drawPoint(ctx, ox + s.x0 * sc, oy - y0 * sc, C.coral, 7, `slope=${fmt(m0, 2)}`, 10, -14, opts.demo);
+      const xPx = ox + s.x0 * scX;
+
+      // Sync vertical dashed connector
+      ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = C.coral; ctx.globalAlpha = 0.65; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(xPx, r1.y); ctx.lineTo(xPx, r2.y + r2.h); ctx.stroke(); ctx.restore();
+
+      // Tangent segment inside Fig 1
+      ctx.save(); ctx.beginPath(); ctx.rect(r1.x, r1.y, r1.w, r1.h); ctx.clip();
+      ctx.strokeStyle = C.coral; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(ox + (s.x0 - 0.75) * scX, oy1 - (y0 - 0.75 * m0) * scY1); ctx.lineTo(ox + (s.x0 + 0.75) * scX, oy1 - (y0 + 0.75 * m0) * scY1); ctx.stroke(); ctx.restore();
+
+      drawPoint(ctx, xPx, clamp(oy1 - y0 * scY1, r1.y + 8, r1.y + r1.h - 8), C.coral, 7, opts.hideAns ? "P" : `f=${fmt(y0, 2)}`, 10, -10, opts.demo);
+      if (opts.hideAns) drawMaskedTag(ctx, xPx + 22, clamp(oy2 - m0 * scY2, r2.y + 18, r2.y + r2.h - 18), "f′=?");
+      else drawPoint(ctx, xPx, clamp(oy2 - m0 * scY2, r2.y + 8, r2.y + r2.h - 8), C.teal, 7, `f′=${fmt(m0, 2)}`, 10, -10, opts.demo);
 
       const eqM = s.fn === "sin" ? `d/dx [sin(${fmt(s.k, 1)}x)] = ${fmt(s.k, 1)} cos(${fmt(s.k, 1)}x)` : s.fn === "exp" ? `d/dx [e^(${fmt(0.5 * s.k, 2)}x)] = ${fmt(0.5 * s.k, 2)} e^(${fmt(0.5 * s.k, 2)}x)` : `d/dx [x·e^(−0.5x)] = (1 − 0.5x)e^(−0.5x)`;
       return {
@@ -147,8 +178,8 @@
         ],
         note:
           lang === "yue"
-            ? `綠色虛線就係導函數 f′(x) 嘅圖像 — 佢喺每一點嘅高度都剛好等於紅線（切線）嘅斜率！`
-            : `The dashed teal curve is f′(x) — its height at x₀ always matches the exact slope of the coral tangent line.`,
+            ? `上下兩個圖垂直對齊：圖 1 紅線切線斜率幾多，下面圖 2 綠點嘅高度 f′(x₀) 就係幾多！`
+            : `Both figures align at x₀: the slope of the coral tangent in Fig 1 equals the exact height of the teal point in Fig 2!`,
       };
     },
   };
@@ -351,6 +382,8 @@
       drawArrow(ctx, ox, oy, ox + v.x * sc, oy - v.y * sc, C.coral, 3);
       drawPoint(ctx, ox + u.x * sc, oy - u.y * sc, C.cobalt, 7, `u(${fmt(u.x, 1)},${fmt(u.y, 1)})`, 8, -14, opts.demo);
       drawPoint(ctx, ox + v.x * sc, oy - v.y * sc, C.coral, 7, `v(${fmt(v.x, 1)},${fmt(v.y, 1)})`, 8, -14, opts.demo);
+      if (opts.hideAns) drawMaskedTag(ctx, w / 2, 28, "u·v = ? · Area = ?");
+      else drawPillTag(ctx, w / 2, 28, `u·v = ${fmt(dot, 2)} · θ = ${fmt(ang, 1)}° · Area = ${fmt(Math.abs(cross), 2)}`, C.teal, "#f2faf8");
       ctx.restore();
 
       return {

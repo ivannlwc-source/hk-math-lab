@@ -1,7 +1,7 @@
 /* HK Math Lab (S1–S3) — Strand 2: Measures, Shape & Space Visualizers */
 (() => {
   "use strict";
-  const { C, fmt, signed, clamp, roundHalf, sliderHTML, segHTML, toggleHTML, drawGrid, drawPoint, drawRightAngle, drawArrow, drawPillTag, drawMaskedTag } =
+  const { C, fmt, signed, clamp, roundHalf, sliderHTML, segHTML, toggleHTML, drawGrid, drawPoint, drawRightAngle, drawArrow, drawPillTag, drawMaskedTag, drawPanelFrame } =
     window.HKMath.core;
   const V = window.HKMath.visualizers;
 
@@ -190,18 +190,27 @@
       }
     },
     onDown(pt, w, h, s) {
+      const box = s.showSim ? { x: 12, y: 38, w: (w - 30) / 2 - 4, h: h - 50 } : { x: 0, y: 0, w, h };
       for (const key of ["a", "b", "c"]) {
-        if (Math.hypot(pt.x - s[key].x * w, pt.y - s[key].y * h) < 24) return key;
+        if (Math.hypot(pt.x - (box.x + s[key].x * box.w), pt.y - (box.y + s[key].y * box.h)) < 24) return key;
       }
       return null;
     },
     onMove(target, pt, w, h, s) {
-      s[target] = { x: clamp(pt.x / w, 0.08, 0.88), y: clamp(pt.y / h, 0.12, 0.86) };
+      const box = s.showSim ? { x: 12, y: 38, w: (w - 30) / 2 - 4, h: h - 50 } : { x: 0, y: 0, w, h };
+      s[target] = { x: clamp((pt.x - box.x) / box.w, 0.1, 0.88), y: clamp((pt.y - box.y) / box.h, 0.14, 0.86) };
     },
     draw(ctx, w, h, s, lang, opts) {
-      const A = { x: s.a.x * w, y: s.a.y * h };
-      const B = { x: s.b.x * w, y: s.b.y * h };
-      const Cv = { x: s.c.x * w, y: s.c.y * h };
+      let r1 = { x: 0, y: 0, w, h }, r2 = null;
+      if (s.showSim) {
+        const pad = 10, gap = 10, pw = (w - pad * 2 - gap) / 2, ph = h - pad * 2;
+        r1 = drawPanelFrame(ctx, pad, pad, pw, ph, lang === "yue" ? "圖 1：原三角形 △ABC（可拖動頂點）" : "Fig 1: Original △ABC (Drag corners)", C.cobalt);
+        r2 = drawPanelFrame(ctx, pad + pw + gap, pad, pw, ph, lang === "yue" ? `圖 2：相似三角形 (邊長 ×${fmt(s.k, 1)})` : `Fig 2: Similar △A′B′C′ (Sides ×${fmt(s.k, 1)})`, C.teal);
+      }
+
+      const A = { x: r1.x + s.a.x * r1.w, y: r1.y + s.a.y * r1.h };
+      const B = { x: r1.x + s.b.x * r1.w, y: r1.y + s.b.y * r1.h };
+      const Cv = { x: r1.x + s.c.x * r1.w, y: r1.y + s.c.y * r1.h };
 
       const ang = (p, u, v) => {
         const ax = u.x - p.x, ay = u.y - p.y, bx = v.x - p.x, by = v.y - p.y;
@@ -212,40 +221,41 @@
       const extC = aA + aB;
 
       ctx.save();
-      // Main triangle
+      ctx.beginPath(); ctx.rect(r1.x, r1.y, r1.w, r1.h); ctx.clip();
       ctx.beginPath();
       ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.lineTo(Cv.x, Cv.y); ctx.closePath();
       ctx.fillStyle = C.cobaltSoft; ctx.fill();
       ctx.strokeStyle = C.cobalt; ctx.lineWidth = opts.demo ? 3 : 2.4; ctx.stroke();
 
-      // Exterior ray extending BC past C
       if (s.showExt) {
         const len = Math.hypot(Cv.x - B.x, Cv.y - B.y) || 1;
         const ux = (Cv.x - B.x) / len, uy = (Cv.y - B.y) / len;
-        const ex = Cv.x + ux * 86, ey = Cv.y + uy * 86;
+        const ex = Cv.x + ux * 68, ey = Cv.y + uy * 68;
         ctx.beginPath(); ctx.setLineDash([5, 4]);
         ctx.moveTo(Cv.x, Cv.y); ctx.lineTo(ex, ey);
         ctx.strokeStyle = C.coral; ctx.lineWidth = 2.2; ctx.stroke(); ctx.setLineDash([]);
-        drawPillTag(ctx, Cv.x + ux * 46, Cv.y + uy * 46 - 24, opts.hideAns ? "ext = ?" : `${fmt(extC, 1)}°`, C.coral, "#fff8f6");
+        drawPillTag(ctx, Cv.x + ux * 34, Cv.y + uy * 34 - 20, opts.hideAns ? "ext=?" : `${fmt(extC, 1)}°`, C.coral, "#fff8f6");
       }
+      ctx.restore();
 
-      // Similar triangle copy
-      if (s.showSim) {
-        const sx = w * 0.78, sy = h * 0.42;
+      if (s.showSim && r2) {
+        ctx.save();
+        ctx.beginPath(); ctx.rect(r2.x, r2.y, r2.w, r2.h); ctx.clip();
+        const sx = r2.x + r2.w / 2, sy = r2.y + r2.h * 0.5;
         const cx = (A.x + B.x + Cv.x) / 3, cy = (A.y + B.y + Cv.y) / 3;
         const map = (p) => ({ x: sx + (p.x - cx) * s.k, y: sy + (p.y - cy) * s.k });
         const sA = map(A), sB = map(B), sC = map(Cv);
         ctx.beginPath();
         ctx.moveTo(sA.x, sA.y); ctx.lineTo(sB.x, sB.y); ctx.lineTo(sC.x, sC.y); ctx.closePath();
         ctx.fillStyle = C.tealSoft; ctx.fill();
-        ctx.strokeStyle = C.teal; ctx.lineWidth = 2.2; ctx.stroke();
-        drawPillTag(ctx, sx, Math.min(h - 24, Math.max(sA.y, sB.y, sC.y) + 22), `×${fmt(s.k, 1)} (Area ×${fmt(s.k * s.k, 2)})`, C.teal, "#f2faf8");
+        ctx.strokeStyle = C.teal; ctx.lineWidth = 2.4; ctx.stroke();
+        drawPillTag(ctx, sx, r2.y + r2.h - 22, opts.hideAns ? "Area ×?" : `Area ×${fmt(s.k * s.k, 2)} (∠s equal!)`, C.teal, "#f2faf8");
+        ctx.restore();
       }
-      ctx.restore();
 
-      drawPoint(ctx, A.x, A.y, C.cobalt, 8, `A (${fmt(aA, 0)}°)`, -24, -18, opts.demo);
-      drawPoint(ctx, B.x, B.y, C.cobalt, 8, `B (${fmt(aB, 0)}°)`, -28, 18, opts.demo);
-      drawPoint(ctx, Cv.x, Cv.y, C.coral, 8, opts.hideAns ? "C (?)" : `C (${fmt(aC, 0)}°)`, 10, 18, opts.demo);
+      drawPoint(ctx, A.x, A.y, C.cobalt, 8, `A(${fmt(aA, 0)}°)`, -24, -16, opts.demo);
+      drawPoint(ctx, B.x, B.y, C.cobalt, 8, `B(${fmt(aB, 0)}°)`, -24, 16, opts.demo);
+      drawPoint(ctx, Cv.x, Cv.y, C.coral, 8, opts.hideAns ? "C(?)" : `C(${fmt(aC, 0)}°)`, 8, 16, opts.demo);
 
       return {
         eqMain: `∠A + ∠B + ∠C = ${fmt(aA + aB + aC, 0)}°`,

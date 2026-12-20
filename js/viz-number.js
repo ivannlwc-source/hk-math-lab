@@ -1,7 +1,7 @@
 /* HK Math Lab (S1–S3) — Strand 1: Number & Algebra Visualizers */
 (() => {
   "use strict";
-  const { C, fmt, signed, sliderHTML, segHTML, drawGrid, drawPoint, drawArrow, drawPillTag, drawMaskedTag } =
+  const { C, fmt, signed, sliderHTML, segHTML, drawGrid, drawPoint, drawArrow, drawPillTag, drawMaskedTag, drawPanelFrame, drawSubGrid } =
     window.HKMath.core;
   const V = window.HKMath.visualizers;
 
@@ -469,44 +469,35 @@
               : `Always find 1 part first: ${s.total} ÷ ${parts} = ${fmt(s.total / parts, 2)}, then multiply by ${s.a} and ${s.b}.`,
         };
       } else {
-        const scale = Math.min(w / 10, h / 12);
-        const ox = 56, oy = h - 46;
-        drawGrid(ctx, w, h, ox, oy, scale, 0, (w - ox) / scale, 0, oy / scale, { demo: opts.demo });
-        const maxX = (w - ox) / scale;
-        // Direct y = (k/4)x
-        ctx.save();
-        ctx.strokeStyle = C.cobalt;
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        for (let x = 0; x <= maxX; x += 0.1) {
-          const y = (s.k / 6) * x;
-          if (x === 0) ctx.moveTo(ox, oy);
-          else ctx.lineTo(ox + x * scale, oy - y * scale);
-        }
-        ctx.stroke();
+        // Two separate side-by-side figures: Direct Proportion vs Inverse Proportion
+        const pad = 10, gap = 10, pw = (w - pad * 2 - gap) / 2, ph = h - pad * 2;
+        const r1 = drawPanelFrame(ctx, pad, pad, pw, ph, lang === "yue" ? `圖 1：正比例 y = ${fmt(s.k / 6, 1)}x` : `Fig 1: Direct y = ${fmt(s.k / 6, 1)}x`, C.cobalt);
+        const r2 = drawPanelFrame(ctx, pad + pw + gap, pad, pw, ph, lang === "yue" ? `圖 2：反比例 y = ${s.k} / x` : `Fig 2: Inverse y = ${s.k} / x`, C.coral);
 
-        // Inverse y = k / x
-        ctx.strokeStyle = C.coral;
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        let started = false;
-        for (let x = 0.25; x <= maxX; x += 0.08) {
-          const y = s.k / x;
-          if (y > oy / scale + 1) {
-            started = false;
-            continue;
+        const maxX = 7, maxY = 10;
+        const plotPanel = (rect, fn, col) => {
+          const ox = rect.x + 28, oy = rect.y + rect.h - 24;
+          const scX = (rect.w - 38) / maxX, scY = (rect.h - 36) / maxY;
+          drawSubGrid(ctx, rect, ox, oy, scX, scY, 0, maxX, 0, maxY);
+          ctx.save();
+          ctx.beginPath(); ctx.rect(rect.x, rect.y, rect.w, rect.h); ctx.clip();
+          ctx.strokeStyle = col; ctx.lineWidth = opts.demo ? 3.2 : 2.6;
+          ctx.beginPath(); let st = false;
+          for (let x = 0.2; x <= maxX; x += 0.08) {
+            const y = fn(x);
+            if (!Number.isFinite(y) || y > maxY + 2) { st = false; continue; }
+            const px = ox + x * scX, py = oy - y * scY;
+            if (!st) { ctx.moveTo(px, py); st = true; } else ctx.lineTo(px, py);
           }
-          if (!started) {
-            ctx.moveTo(ox + x * scale, oy - y * scale);
-            started = true;
-          } else {
-            ctx.lineTo(ox + x * scale, oy - y * scale);
+          ctx.stroke(); ctx.restore();
+          const yAt2 = fn(2);
+          if (yAt2 <= maxY) {
+            drawPoint(ctx, ox + 2 * scX, oy - yAt2 * scY, col, 6, opts.hideAns ? "(2, ?)" : `(2, ${fmt(yAt2, 1)})`, 8, -10, opts.demo);
           }
-        }
-        ctx.stroke();
-        drawPillTag(ctx, w - 110, 42, `y = ${s.k} / x`, C.coral, "#fff8f6");
-        drawPillTag(ctx, w - 110, 74, `y = ${fmt(s.k / 6, 1)}x`, C.cobalt, "#f4f8fd");
-        ctx.restore();
+        };
+
+        plotPanel(r1, (x) => (s.k / 6) * x, C.cobalt);
+        plotPanel(r2, (x) => s.k / x, C.coral);
 
         return {
           eqMain: `Inverse: x·y = ${s.k}  (y = ${s.k}/x)`,
@@ -519,8 +510,8 @@
           ],
           note:
             lang === "yue"
-              ? `正比例係過原點嘅直線（y/x 不變）；反比例係雙曲線（x×y = ${s.k} 不變），x 愈大 y 就愈細。`
-              : `Direct proportion is a straight line through (0, 0). Inverse proportion curves downward so x × y always equals ${s.k}.`,
+              ? `左右對照：圖 1 正比例係過原點嘅直線（y/x 不變）；圖 2 反比例係曲線（x×y = ${s.k} 不變），x 愈大 y 愈細。`
+              : `Side-by-side comparison: Fig 1 (Direct) is a straight line through (0, 0); Fig 2 (Inverse) curves down with constant x·y = ${s.k}.`,
         };
       }
     },

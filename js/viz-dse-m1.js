@@ -1,14 +1,14 @@
 /* HK Math Lab (S1–S6) — Extended Part M1: Calculus & Statistics (5 topics) */
 (() => {
   "use strict";
-  const { C, fmt, clamp, sliderHTML, segHTML, drawGrid, drawPoint, drawPillTag } = window.HKMath.core;
+  const { C, fmt, clamp, sliderHTML, segHTML, drawPoint, drawPillTag, drawMaskedTag, drawPanelFrame, drawSubGrid } = window.HKMath.core;
   const V = window.HKMath.visualizers;
 
   const fact = (n) => { let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; };
   const nCr = (n, r) => (r < 0 || r > n ? 0 : fact(n) / (fact(r) * fact(n - r)));
 
   // ---------------------------------------------------------------------------
-  // M1-1. Derivatives, Tangent Slope & Turning Points
+  // M1-1. Derivatives, Tangent Slope & Turning Points (2 Synchronized Figures)
   // ---------------------------------------------------------------------------
   V.m1_diff = {
     defaultState: { x0: 0.2 },
@@ -34,32 +34,76 @@
       const f = (x) => x ** 3 - 3 * x;
       const fp = (x) => 3 * x * x - 3;
       const fpp = (x) => 6 * x;
-      const sc = Math.min(w / 7, h / 9), ox = w / 2, oy = h / 2;
-      const xMin = -ox / sc, xMax = (w - ox) / sc;
-      drawGrid(ctx, w, h, ox, oy, sc, xMin, xMax, (oy - h) / sc, oy / sc, { demo: opts.demo });
+      const pad = 10, gap = 10;
+      const panelH = (h - pad * 2 - gap) / 2;
+      const r1 = drawPanelFrame(
+        ctx, pad, pad, w - pad * 2, panelH,
+        lang === "yue" ? "圖 1：原函數 y = f(x) = x³ − 3x 與切線" : "Fig 1: Original Function y = f(x) = x³ − 3x & Tangent",
+        C.cobalt
+      );
+      const r2 = drawPanelFrame(
+        ctx, pad, pad + panelH + gap, w - pad * 2, panelH,
+        lang === "yue" ? "圖 2：導函數 y = f′(x) = 3x² − 3（對應斜率）" : "Fig 2: Derivative Graph y = f′(x) = 3x² − 3 (Slope Value)",
+        C.teal
+      );
 
-      const plot = (fn, col, lw, dash) => {
-        ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; if (dash) ctx.setLineDash([6, 4]);
+      const xMin = -2.8, xMax = 2.8;
+      const scX = r1.w / (xMax - xMin);
+      const ox = r1.x + (-xMin) * scX;
+
+      const oy1 = r1.y + r1.h / 2, scY1 = r1.h / 7.2;
+      const oy2 = r2.y + r2.h * 0.62, scY2 = r2.h / 12.5;
+
+      drawSubGrid(ctx, r1, ox, oy1, scX, scY1, xMin, xMax, -3.5, 3.5);
+      drawSubGrid(ctx, r2, ox, oy2, scX, scY2, xMin, xMax, -4, 8);
+
+      const plotIn = (rect, oy, scY, fn, col, lw) => {
+        ctx.save();
+        ctx.beginPath(); ctx.rect(rect.x, rect.y, rect.w, rect.h); ctx.clip();
+        ctx.strokeStyle = col; ctx.lineWidth = lw;
         ctx.beginPath();
-        for (let i = 0; i <= 220; i++) {
-          const x = xMin + ((xMax - xMin) * i) / 220;
-          const px = ox + x * sc, py = oy - fn(x) * sc;
+        for (let i = 0; i <= 200; i++) {
+          const x = xMin + ((xMax - xMin) * i) / 200;
+          const px = ox + x * scX, py = oy - fn(x) * scY;
           if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         }
-        ctx.stroke(); ctx.restore();
+        ctx.stroke();
+        ctx.restore();
       };
-      plot(f, C.cobalt, 2.8, false);
-      plot(fp, C.teal, 1.8, true);
+
+      plotIn(r1, oy1, scY1, f, C.cobalt, opts.demo ? 3.2 : 2.6);
+      plotIn(r2, oy2, scY2, fp, C.teal, opts.demo ? 3.2 : 2.6);
 
       const y0 = f(s.x0), m0 = fp(s.x0), c0 = fpp(s.x0);
-      ctx.save(); ctx.strokeStyle = C.coral; ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.moveTo(ox + (s.x0 - 1.3) * sc, oy - (y0 - 1.3 * m0) * sc);
-      ctx.lineTo(ox + (s.x0 + 1.3) * sc, oy - (y0 + 1.3 * m0) * sc);
-      ctx.stroke(); ctx.restore();
+      const xPx = ox + s.x0 * scX;
 
-      drawPoint(ctx, ox + s.x0 * sc, oy - y0 * sc, C.coral, 7.5, `(${fmt(s.x0, 1)}, ${fmt(y0, 2)})`, 10, -14, opts.demo);
-      drawPoint(ctx, ox + s.x0 * sc, oy - m0 * sc, C.teal, 5.5, `f′=${fmt(m0, 2)}`, 8, 16, opts.demo);
+      // Synchronized vertical guide connecting Fig 1 and Fig 2 at x0
+      ctx.save();
+      ctx.setLineDash([5, 4]); ctx.strokeStyle = C.coral; ctx.globalAlpha = 0.65; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(xPx, r1.y); ctx.lineTo(xPx, r2.y + r2.h); ctx.stroke();
+      ctx.restore();
+
+      // Tangent segment inside Fig 1
+      ctx.save();
+      ctx.beginPath(); ctx.rect(r1.x, r1.y, r1.w, r1.h); ctx.clip();
+      ctx.strokeStyle = C.coral; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(ox + (s.x0 - 0.9) * scX, oy1 - (y0 - 0.9 * m0) * scY1);
+      ctx.lineTo(ox + (s.x0 + 0.9) * scX, oy1 - (y0 + 0.9 * m0) * scY1);
+      ctx.stroke();
+      ctx.restore();
+
+      // Turning point zero-crossings in Fig 2
+      drawPoint(ctx, ox - scX, oy2, C.muted, 4.5, "", 0, 0);
+      drawPoint(ctx, ox + scX, oy2, C.muted, 4.5, "", 0, 0);
+
+      // Active points in both figures
+      drawPoint(ctx, xPx, oy1 - y0 * scY1, C.coral, 7, opts.hideAns ? "P" : `(${fmt(s.x0, 1)}, ${fmt(y0, 2)})`, 10, -10, opts.demo);
+      if (opts.hideAns) {
+        drawMaskedTag(ctx, xPx + 24, clamp(oy2 - m0 * scY2, r2.y + 18, r2.y + r2.h - 18), "f′=?");
+      } else {
+        drawPoint(ctx, xPx, clamp(oy2 - m0 * scY2, r2.y + 8, r2.y + r2.h - 8), C.teal, 7, `f′=${fmt(m0, 2)}`, 10, -10, opts.demo);
+      }
 
       const nature = Math.abs(m0) < 0.08
         ? c0 < 0 ? (lang === "yue" ? "局部極大點!" : "Local MAX!") : (lang === "yue" ? "局部極小點!" : "Local MIN!")
@@ -75,8 +119,8 @@
         ],
         note:
           lang === "yue"
-            ? `當 f′(x) = 0 嗰陣切線打平：如果 f″ < 0 就係極大點 (x=−1)；f″ > 0 就係極小點 (x=1)！`
-            : `Turning points occur where f′(x) = 0: f″ < 0 confirms a local maximum (x = −1), and f″ > 0 a minimum (x = 1).`,
+            ? `上下對照睇：每當圖 1 去到極大／極小點（切線打平），正下方圖 2 嘅 f′(x) 剛好穿過 0！`
+            : `Look straight down the red dashed line: whenever Fig 1 hits a peak or valley (flat tangent), Fig 2 crosses f′(x) = 0!`,
       };
     },
   };

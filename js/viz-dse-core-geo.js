@@ -1,7 +1,7 @@
 /* HK Math Lab (S1–S6) — HKDSE Core: Shape & Space (5 topics) */
 (() => {
   "use strict";
-  const { C, fmt, signed, clamp, sliderHTML, segHTML, toggleHTML, drawGrid, drawPoint, drawRightAngle, drawPillTag, drawMaskedTag } =
+  const { C, fmt, signed, clamp, sliderHTML, segHTML, toggleHTML, drawGrid, drawPoint, drawRightAngle, drawPillTag, drawMaskedTag, drawPanelFrame } =
     window.HKMath.core;
   const V = window.HKMath.visualizers;
 
@@ -197,7 +197,7 @@
         ctx.beginPath(); ctx.arc(ox, oy, r * sc, 0, Math.PI * 2); ctx.strokeStyle = C.cobalt; ctx.lineWidth = 2.6; ctx.stroke();
         ctx.setLineDash([4, 4]); ctx.strokeStyle = C.coral; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + P.x * sc, oy - P.y * sc); ctx.stroke(); ctx.setLineDash([]);
         drawPoint(ctx, ox, oy, C.teal, 6, "A(0,0)", 8, 14);
-        drawPoint(ctx, ox + P.x * sc, oy - P.y * sc, C.coral, 8, "P", 8, -12, opts.demo);
+        drawPoint(ctx, ox + P.x * sc, oy - P.y * sc, C.coral, 8, opts.hideAns ? "P" : "P (r=3)", 8, -12, opts.demo);
         eqM = "x² + y² = 9"; eqS = "Circle, centre A, radius 3";
         desc = lang === "yue" ? "動點 P 距離定點 A 永遠係 3，軌跡係一個以 A 為圓心、半徑 3 嘅圓。" : "Every point at fixed distance r = 3 from A forms a circle.";
       } else if (s.type === "bisector") {
@@ -209,7 +209,7 @@
         ctx.beginPath(); ctx.moveTo(ox + A.x * sc, oy); ctx.lineTo(ox, oy - P.y * sc); ctx.lineTo(ox + B.x * sc, oy); ctx.stroke(); ctx.setLineDash([]);
         drawPoint(ctx, ox + A.x * sc, oy, C.teal, 6.5, "A(−2,0)", -46, 18);
         drawPoint(ctx, ox + B.x * sc, oy, C.teal, 6.5, "B(2,0)", 8, 18);
-        drawPoint(ctx, ox, oy - P.y * sc, C.coral, 8, `P(0,${fmt(P.y, 1)})`, 10, -12, opts.demo);
+        drawPoint(ctx, ox, oy - P.y * sc, C.coral, 8, opts.hideAns ? "P" : `P(0,${fmt(P.y, 1)})`, 10, -12, opts.demo);
         const d = Math.hypot(2, P.y);
         eqM = "x = 0 (⊥ bisector of AB)"; eqS = `PA = PB = ${fmt(d, 2)}`;
         desc = lang === "yue" ? "無論 P 上下點郁，PA 都永遠等於 PB — 軌跡係線段 AB 嘅垂直平分線。" : "All points with PA = PB form the perpendicular bisector of segment AB.";
@@ -220,7 +220,7 @@
         ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(w, oy); ctx.stroke();
         ctx.strokeStyle = C.cobalt; ctx.lineWidth = 2.6;
         ctx.beginPath(); ctx.moveTo(0, oy - d * sc); ctx.lineTo(w, oy - d * sc); ctx.moveTo(0, oy + d * sc); ctx.lineTo(w, oy + d * sc); ctx.stroke();
-        drawPoint(ctx, ox + P.x * sc, oy - P.y * sc, C.coral, 8, "P", 8, -12, opts.demo);
+        drawPoint(ctx, ox + P.x * sc, oy - P.y * sc, C.coral, 8, opts.hideAns ? "P" : "P (d=2)", 8, -12, opts.demo);
         eqM = "y = +2  or  y = −2"; eqS = "Pair of parallel lines (distance 2 from x-axis)";
         desc = lang === "yue" ? "距離一條無限直線固定距離 d 嘅軌跡，記住有「上下兩條」平行線！" : "Equidistant from a line gives a PAIR of parallel lines (both sides!).";
       }
@@ -238,7 +238,7 @@
   };
 
   // ---------------------------------------------------------------------------
-  // 12. Unit Circle, CAST & Trig Graph Transforms (S5)
+  // 12. Unit Circle, CAST & Trig Graph Transforms (2 Framed Side-by-Side Figures)
   // ---------------------------------------------------------------------------
   V.dse_trig_wave = {
     defaultState: { theta: 45, A: 1, k: 1, fn: "sin" },
@@ -257,36 +257,47 @@
       });
     },
     draw(ctx, w, h, s, lang, opts) {
-      const r = Math.min(w * 0.16, h * 0.3), cx = w * 0.22, cy = h * 0.5;
-      const gx = w * 0.45, gw = w - gx - 24, amp = r * 0.85;
+      const pad = 10, gap = 10;
+      const w1 = (w - pad * 2 - gap) * 0.42;
+      const w2 = w - pad * 2 - gap - w1;
+      const r1 = drawPanelFrame(ctx, pad, pad, w1, h - pad * 2, lang === "yue" ? "圖 1：單位圓與 CAST" : "Fig 1: Unit Circle (CAST)", C.cobalt);
+      const r2 = drawPanelFrame(ctx, pad + w1 + gap, pad, w2, h - pad * 2, lang === "yue" ? `圖 2：y = ${fmt(s.A, 2)} ${s.fn}(${fmt(s.k, 1)}θ)` : `Fig 2: y = ${fmt(s.A, 2)} ${s.fn}(${fmt(s.k, 1)}θ)`, C.coral);
+
+      const r = Math.min(r1.w * 0.36, r1.h * 0.36), cx = r1.x + r1.w / 2, cy = r1.y + r1.h / 2;
       const rad = (s.theta * Math.PI) / 180;
       const px = cx + Math.cos(rad) * r, py = cy - Math.sin(rad) * r;
+
       ctx.save();
       ctx.strokeStyle = C.gridStrong; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.moveTo(cx - r - 16, cy); ctx.lineTo(cx + r + 16, cy); ctx.moveTo(cx, cy - r - 16); ctx.lineTo(cx, cy + r + 16); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - r - 14, cy); ctx.lineTo(cx + r + 14, cy); ctx.moveTo(cx, cy - r - 14); ctx.lineTo(cx, cy + r + 14); ctx.stroke();
       ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.strokeStyle = "#b9b2a4"; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = "rgba(88,98,116,0.35)"; ctx.font = "700 16px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = "rgba(88,98,116,0.38)"; ctx.font = "700 15px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText("A", cx + r * 0.45, cy - r * 0.45); ctx.fillText("S", cx - r * 0.45, cy - r * 0.45);
       ctx.fillText("T", cx - r * 0.45, cy + r * 0.45); ctx.fillText("C", cx + r * 0.45, cy + r * 0.45);
       ctx.strokeStyle = C.coral; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(px, cy); ctx.lineTo(px, py); ctx.stroke();
       ctx.strokeStyle = C.teal; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, cy); ctx.stroke();
       ctx.strokeStyle = C.cobalt; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+      drawPoint(ctx, px, py, C.cobalt, 7, "P", 8, -10, opts.demo);
 
-      // Wave axes
+      // Fig 2 Wave Graph
+      const gx = r2.x + 28, gw = r2.w - 42, wy0 = r2.y + r2.h / 2, amp = r2.h * 0.28;
       ctx.strokeStyle = C.axis; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(gx, cy); ctx.lineTo(gx + gw, cy); ctx.moveTo(gx, cy - amp * 1.6); ctx.lineTo(gx, cy + amp * 1.6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(gx, wy0); ctx.lineTo(gx + gw, wy0); ctx.moveTo(gx, r2.y + 14); ctx.lineTo(gx, r2.y + r2.h - 16); ctx.stroke();
       const ev = (deg) => { const d = (s.k * deg * Math.PI) / 180; return s.A * (s.fn === "sin" ? Math.sin(d) : s.fn === "cos" ? Math.cos(d) : Math.tan(d) * 0.45); };
+      ctx.save(); ctx.beginPath(); ctx.rect(r2.x, r2.y, r2.w, r2.h); ctx.clip();
       ctx.strokeStyle = s.fn === "cos" ? C.teal : C.coral; ctx.lineWidth = 2.8; ctx.beginPath();
       let st = false;
       for (let d = 0; d <= 360; d += 2) {
-        const v = ev(d); if (!Number.isFinite(v) || Math.abs(v) > 1.8) { st = false; continue; }
-        const wx = gx + (d / 360) * gw, wy = cy - v * amp;
+        const v = ev(d); if (!Number.isFinite(v) || Math.abs(v) > 1.75) { st = false; continue; }
+        const wx = gx + (d / 360) * gw, wy = wy0 - v * amp;
         if (!st) { ctx.moveTo(wx, wy); st = true; } else ctx.lineTo(wx, wy);
       }
-      ctx.stroke();
-      drawPoint(ctx, px, py, C.cobalt, 7, "P", 8, -10, opts.demo);
-      const curY = cy - ev(s.theta) * amp;
-      if (Math.abs(ev(s.theta)) <= 1.8) drawPoint(ctx, gx + (s.theta / 360) * gw, curY, C.coral, 6, "", 0, 0);
+      ctx.stroke(); ctx.restore();
+      const curY = wy0 - ev(s.theta) * amp;
+      if (Math.abs(ev(s.theta)) <= 1.75) {
+        if (opts.hideAns) drawMaskedTag(ctx, gx + (s.theta / 360) * gw, curY - 16, "?");
+        else drawPoint(ctx, gx + (s.theta / 360) * gw, curY, C.coral, 6.5, "", 0, 0);
+      }
       ctx.restore();
       const period = s.fn === "tan" ? 180 / s.k : 360 / s.k;
       const val = s.fn === "sin" ? Math.sin(rad) : s.fn === "cos" ? Math.cos(rad) : Math.tan(rad);
@@ -301,19 +312,19 @@
         ],
         note:
           lang === "yue"
-            ? `CAST 象限口訣決定正負號；乘大頻率 k 會將波浪壓縮，令週期變成 ${s.fn === "tan" ? "180°" : "360°"} ÷ k = ${fmt(period, 0)}°！`
-            : `CAST tells you which trig ratios are positive in each quadrant. Period shrinks to ${s.fn === "tan" ? "180°" : "360°"} / k = ${fmt(period, 0)}°.`,
+            ? `圖 1 單位圓睇 CAST 正負號；圖 2 波浪圖睇振幅 A 同週期 ${s.fn === "tan" ? "180°" : "360°"} ÷ k = ${fmt(period, 0)}°！`
+            : `Fig 1 shows quadrant signs (CAST); Fig 2 shows how A scales height and k compresses the period to ${fmt(period, 0)}°.`,
       };
     },
   };
 
   // ---------------------------------------------------------------------------
-  // 13. Sine Rule, Cosine Rule, Area & Ambiguous Case (S5)
+  // 13. Sine Rule, Cosine Rule, Area & Ambiguous Case (Split 2 Figures for SSA!)
   // ---------------------------------------------------------------------------
   V.dse_tri_rule = {
     defaultState: { a: { x: 0.25, y: 0.72 }, b: { x: 0.74, y: 0.72 }, c: { x: 0.44, y: 0.24 }, showSSA: false },
     controls(s, lang) {
-      return toggleHTML("tr-ssa", lang === "yue" ? "顯示 SSA 兩解示範" : "Show Ambiguous Case (SSA)", s.showSSA);
+      return toggleHTML("tr-ssa", lang === "yue" ? "顯示 SSA 兩解對比（分開兩圖）" : "Show Ambiguous Case (2 Separate △s)", s.showSSA);
     },
     bind(el, s, redraw) {
       el.querySelector("#tr-ssa").addEventListener("change", (e) => { s.showSSA = e.target.checked; redraw(); });
@@ -331,28 +342,34 @@
     draw(ctx, w, h, s, lang, opts) {
       ctx.save();
       if (s.showSSA) {
-        // Fixed classic SSA ambiguous case: A=35°, b=5.5, a=3.8
-        const sc = Math.min(w / 9.5, h / 6.5);
-        const Ax = w * 0.22, Ay = h * 0.76;
+        // Two separate framed figures: Solution 1 (Acute B1) vs Solution 2 (Obtuse B2)
+        const pad = 10, gap = 10, pw = (w - pad * 2 - gap) / 2, ph = h - pad * 2;
+        const r1 = drawPanelFrame(ctx, pad, pad, pw, ph, lang === "yue" ? "解 1：銳角三角形 (∠B₁ ≈ 56°)" : "Sol 1: Acute △AB₁C (∠B₁ ≈ 56°)", C.cobalt);
+        const r2 = drawPanelFrame(ctx, pad + pw + gap, pad, pw, ph, lang === "yue" ? "解 2：鈍角三角形 (∠B₂ ≈ 124°)" : "Sol 2: Obtuse △AB₂C (∠B₂ ≈ 124°)", C.coral);
+
         const th = (35 * Math.PI) / 180, bSide = 5.2, aSide = 3.6;
-        const Cx = Ax + bSide * Math.cos(th) * sc, Cy = Ay - bSide * Math.sin(th) * sc;
         const hgt = bSide * Math.sin(th);
         const dx = Math.sqrt(aSide * aSide - hgt * hgt);
-        const B1x = Ax + (bSide * Math.cos(th) + dx) * sc;
-        const B2x = Ax + (bSide * Math.cos(th) - dx) * sc;
-        ctx.strokeStyle = C.axis; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(Ax - 10, Ay); ctx.lineTo(w - 40, Ay); ctx.stroke();
-        ctx.beginPath(); ctx.arc(Cx, Cy, aSide * sc, 0.15, Math.PI - 0.15); ctx.setLineDash([5, 4]); ctx.strokeStyle = C.coral; ctx.lineWidth = 1.8; ctx.stroke(); ctx.setLineDash([]);
-        ctx.beginPath(); ctx.moveTo(Ax, Ay); ctx.lineTo(Cx, Cy); ctx.lineTo(B1x, Ay); ctx.strokeStyle = C.cobalt; ctx.lineWidth = 2.6; ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(Cx, Cy); ctx.lineTo(B2x, Ay); ctx.strokeStyle = C.coral; ctx.lineWidth = 2.6; ctx.stroke();
-        drawPoint(ctx, Ax, Ay, C.cobalt, 7, "A(35°)", -28, 18);
-        drawPoint(ctx, Cx, Cy, C.cobalt, 7, "C", -4, -18);
-        drawPoint(ctx, B1x, Ay, C.cobalt, 7, "B₁ (acute)", -24, 18);
-        drawPoint(ctx, B2x, Ay, C.coral, 7, "B₂ (obtuse)", -32, 18);
+        const drawSol = (rect, bxDist, col, bLbl) => {
+          const sc = Math.min((rect.w - 44) / 7.2, (rect.h - 56) / 4.2);
+          const Ax = rect.x + 24, Ay = rect.y + rect.h - 32;
+          const Cx = Ax + bSide * Math.cos(th) * sc, Cy = Ay - bSide * Math.sin(th) * sc;
+          const Bx = Ax + bxDist * sc;
+          ctx.beginPath(); ctx.moveTo(Ax, Ay); ctx.lineTo(Cx, Cy); ctx.lineTo(Bx, Ay); ctx.closePath();
+          ctx.fillStyle = col === C.cobalt ? C.cobaltSoft : C.coralSoft; ctx.fill();
+          ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.stroke();
+          drawPoint(ctx, Ax, Ay, C.ink, 5.5, "A(35°)", -14, 16);
+          drawPoint(ctx, Cx, Cy, C.ink, 5.5, "C", -4, -14);
+          drawPoint(ctx, Bx, Ay, col, 6.5, opts.hideAns ? "B?" : bLbl, -18, 16);
+          drawPillTag(ctx, (Ax + Cx) / 2 - 14, (Ay + Cy) / 2 - 12, "b=5.2", C.muted, "#fff");
+          drawPillTag(ctx, (Bx + Cx) / 2 + 12, (Ay + Cy) / 2, "a=3.6", col, "#fff");
+        };
+        drawSol(r1, bSide * Math.cos(th) + dx, C.cobalt, "B₁(56°)");
+        drawSol(r2, bSide * Math.cos(th) - dx, C.coral, "B₂(124°)");
         ctx.restore();
         return {
           eqMain: "SSA Ambiguous Case: 2 Valid Triangles!",
-          eqSub: "a = 3.6, b = 5.2, ∠A = 35°  (h < a < b)",
+          eqSub: "Same a = 3.6, b = 5.2, ∠A = 35°  (h < a < b)",
           readouts: [
             ["∠B₁ (acute)", "≈ 56.0°"],
             ["∠B₂ (180°−B₁)", "≈ 124.0°"],
@@ -361,8 +378,8 @@
           ],
           note:
             lang === "yue"
-              ? "因為 h < a < b，圓弧會同底線相交兩次，所以 B 可以係銳角或鈍角（兩角互補）！"
-              : "Because h < a < b, the arc cuts the baseline twice — producing an acute B₁ and obtuse B₂ = 180° − B₁!",
+              ? "左右兩個三角形都完全符合 a=3.6、b=5.2、∠A=35°，但一個銳角 (56°)、一個鈍角 (124°)，兩角互補！"
+              : "Both separate triangles match a = 3.6, b = 5.2, ∠A = 35° identically — one acute (56°), one obtuse (124°)!",
         };
       }
       const A = { x: s.a.x * w, y: s.a.y * h }, B = { x: s.b.x * w, y: s.b.y * h }, Cv = { x: s.c.x * w, y: s.c.y * h };
@@ -381,7 +398,7 @@
       ctx.restore();
       drawPoint(ctx, A.x, A.y, C.cobalt, 8, `A(${fmt(angA, 0)}°)`, -28, 18, opts.demo);
       drawPoint(ctx, B.x, B.y, C.cobalt, 8, `B(${fmt(angB, 0)}°)`, 10, 18, opts.demo);
-      drawPoint(ctx, Cv.x, Cv.y, C.coral, 8, `C(${fmt(angC, 0)}°)`, -12, -18, opts.demo);
+      drawPoint(ctx, Cv.x, Cv.y, C.coral, 8, opts.hideAns ? "C(?)" : `C(${fmt(angC, 0)}°)`, -12, -18, opts.demo);
 
       return {
         eqMain: `a/sin A = b/sin B = c/sin C ≈ ${fmt(ratio, 2)}`,

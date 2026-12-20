@@ -217,6 +217,96 @@ window.HKMath.core = (() => {
     drawPillTag(ctx, x, y, label, C.muted, "#efece4", 12);
   }
 
+  // Draws a crisp framed sub-figure card with a header bar and returns the inner plot rect
+  function drawPanelFrame(ctx, x, y, w, h, title, color = C.ink) {
+    const headH = 26;
+    ctx.save();
+    ctx.fillStyle = "#ffffff";
+    ctx.strokeStyle = C.gridStrong;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    // Header strip
+    ctx.fillStyle = "#f5f3ed";
+    ctx.beginPath();
+    ctx.roundRect(x + 1, y + 1, w - 2, headH, [9, 9, 0, 0]);
+    ctx.fill();
+    ctx.strokeStyle = C.grid;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x, y + headH);
+    ctx.lineTo(x + w, y + headH);
+    ctx.stroke();
+
+    ctx.fillStyle = color;
+    ctx.font = '700 11.5px "Plus Jakarta Sans", "Noto Sans TC", sans-serif';
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(title, x + 10, y + headH / 2 + 0.5);
+    ctx.restore();
+
+    return { x: x + 2, y: y + headH + 2, w: w - 4, h: h - headH - 4 };
+  }
+
+  // Clipped coordinate grid inside a specific sub-panel rectangle
+  function drawSubGrid(ctx, rect, ox, oy, scX, scY, xMin, xMax, yMin, yMax) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(rect.x, rect.y, rect.w, rect.h);
+    ctx.clip();
+
+    ctx.strokeStyle = C.grid;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x++) {
+      const px = ox + x * scX;
+      ctx.moveTo(px, rect.y);
+      ctx.lineTo(px, rect.y + rect.h);
+    }
+    for (let y = Math.ceil(yMin); y <= Math.floor(yMax); y++) {
+      const py = oy - y * scY;
+      ctx.moveTo(rect.x, py);
+      ctx.lineTo(rect.x + rect.w, py);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = C.axis;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(rect.x, oy);
+    ctx.lineTo(rect.x + rect.w, oy);
+    ctx.moveTo(ox, rect.y);
+    ctx.lineTo(ox, rect.y + rect.h);
+    ctx.stroke();
+
+    ctx.fillStyle = C.muted;
+    ctx.font = '500 10.5px "JetBrains Mono", monospace';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x++) {
+      if (x === 0) continue;
+      if (scX < 28 && x % 2 !== 0) continue;
+      const px = ox + x * scX;
+      if (px > rect.x + 12 && px < rect.x + rect.w - 12) {
+        ctx.fillText(String(x), px, clamp(oy + 4, rect.y + 2, rect.y + rect.h - 14));
+      }
+    }
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for (let y = Math.ceil(yMin); y <= Math.floor(yMax); y++) {
+      if (y === 0) continue;
+      if (scY < 22 && y % 2 !== 0) continue;
+      const py = oy - y * scY;
+      if (py > rect.y + 10 && py < rect.y + rect.h - 10) {
+        ctx.fillText(String(y), clamp(ox - 5, rect.x + 22, rect.x + rect.w - 4), py);
+      }
+    }
+    ctx.restore();
+  }
+
   return {
     C,
     fmt,
@@ -232,5 +322,7 @@ window.HKMath.core = (() => {
     drawArrow,
     drawPillTag,
     drawMaskedTag,
+    drawPanelFrame,
+    drawSubGrid,
   };
 })();

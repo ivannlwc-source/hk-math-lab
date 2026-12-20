@@ -1,22 +1,44 @@
-/* HK Math Lab (S1–S3) — Main App Controller */
+/* HK Math Lab (S1–S6) — Main App Controller
+   Supports: 41 S1–S6/Core/M1/M2 topics, EN/粵 bilingual toggle,
+   Teacher Class Demo + Hide Values + Shareable URL Hash + Keyboard Shortcuts,
+   Lower-ability 3-Step Guided Hints, Self-Study Quiz, and Higher-ability Extension Challenge. */
 (() => {
   "use strict";
 
-  const { TOPICS, STRANDS, UI, visualizers, core } = window.HKMath;
+  const { TOPICS, STRANDS, UI, PEDAGOGY, visualizers, core } = window.HKMath;
 
-  let lang = "en";
-  let activeId = TOPICS[0].id;
+  // Read optional initial #topic=<id>&lang=<en|yue> from URL hash
+  const readHash = () => {
+    const raw = (window.location.hash || "").replace(/^#/, "");
+    const params = new URLSearchParams(raw);
+    const hTopic = params.get("topic");
+    const hLang = params.get("lang");
+    return {
+      topic: TOPICS.some((t) => t.id === hTopic) ? hTopic : TOPICS[0].id,
+      lang: hLang === "yue" || hLang === "en" ? hLang : "en",
+    };
+  };
+
+  const initial = readHash();
+  let lang = initial.lang;
+  let activeId = initial.topic;
   let trackFilter = "all";
   let searchQuery = "";
   let demoMode = false;
   let hideAns = false;
+  let activeLearnTab = "hints";
   let dragTarget = null;
+
   const states = {};
   const quizPicked = {};
+  const hintsShown = {};
+  const challengeOpen = {};
 
   TOPICS.forEach((t) => {
     const v = visualizers[t.id];
     if (v) states[t.id] = structuredClone(v.defaultState);
+    hintsShown[t.id] = 1; // show Step 1 hint immediately for lower-ability guidance
+    challengeOpen[t.id] = false;
   });
 
   // DOM refs
@@ -32,6 +54,13 @@
   let width = 800;
   let height = 500;
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function syncHash() {
+    const next = `#topic=${encodeURIComponent(activeId)}&lang=${lang}`;
+    if (window.location.hash !== next) {
+      history.replaceState(null, "", next);
+    }
+  }
 
   function getTopic() {
     return TOPICS.find((t) => t.id === activeId) || TOPICS[0];
@@ -142,9 +171,42 @@
     });
   }
 
-  function renderQuiz() {
+  function renderLearningCard() {
     const t = getTopic();
     const u = UI[lang];
+    const ped = (PEDAGOGY && PEDAGOGY[activeId]) || null;
+
+    // Tabs visibility
+    document.querySelectorAll(".learn-tab").forEach((b) =>
+      b.classList.toggle("is-active", b.dataset.ltab === activeLearnTab)
+    );
+    document.getElementById("pane-hints").hidden = activeLearnTab !== "hints";
+    document.getElementById("pane-quiz").hidden = activeLearnTab !== "quiz";
+    document.getElementById("pane-challenge").hidden = activeLearnTab !== "challenge";
+
+    // 1. Progressive Guided Hints (Lower-ability scaffolding)
+    const hintListEl = document.getElementById("hint-list");
+    const nextBtn = document.getElementById("btn-next-hint");
+    const hints = ped ? ped.hints[lang] : [];
+    const shown = Math.min(hintsShown[activeId] || 1, hints.length);
+    hintListEl.innerHTML = hints
+      .slice(0, shown)
+      .map(
+        (txt, i) =>
+          `<li class="hint-step"><span class="hint-num">${i + 1}/${hints.length}</span><span>${txt}</span></li>`
+      )
+      .join("");
+    if (shown >= hints.length) {
+      nextBtn.textContent = u.allHints;
+      nextBtn.disabled = true;
+      nextBtn.style.opacity = "0.55";
+    } else {
+      nextBtn.textContent = `${u.nextHint} (${shown + 1}/${hints.length})`;
+      nextBtn.disabled = false;
+      nextBtn.style.opacity = "1";
+    }
+
+    // 2. Self-Study Quick Check
     const q = t.quiz[lang];
     const picked = quizPicked[activeId];
     const qBadge = document.getElementById("quiz-status");
@@ -177,9 +239,22 @@
     optsEl.querySelectorAll(".quiz-opt").forEach((btn) =>
       btn.addEventListener("click", () => {
         quizPicked[activeId] = parseInt(btn.dataset.idx, 10);
-        renderQuiz();
+        renderLearningCard();
       })
     );
+
+    // 3. Extension Challenge (Higher-ability stretch)
+    const ch = ped ? ped.challenge[lang] : null;
+    const chQ = document.getElementById("challenge-question");
+    const chAns = document.getElementById("challenge-ans");
+    const chBtn = document.getElementById("btn-reveal-challenge");
+    if (ch) {
+      chQ.textContent = ch.q;
+      chAns.textContent = ch.ans;
+      const open = !!challengeOpen[activeId];
+      chAns.hidden = !open;
+      chBtn.textContent = open ? u.hideSol : u.revealSol;
+    }
   }
 
   function draw() {
@@ -215,10 +290,11 @@
 
   function selectTopic(id) {
     activeId = id;
+    syncHash();
     renderSidebar();
     renderHeaderMeta();
     rebuildControls();
-    renderQuiz();
+    renderLearningCard();
     draw();
   }
 
@@ -251,11 +327,12 @@
   document.querySelectorAll(".lang-btn").forEach((b) =>
     b.addEventListener("click", () => {
       lang = b.dataset.lang;
+      syncHash();
       renderUIStatic();
       renderSidebar();
       renderHeaderMeta();
       rebuildControls();
-      renderQuiz();
+      renderLearningCard();
       draw();
     })
   );
@@ -288,19 +365,60 @@
   document.getElementById("btn-reset").addEventListener("click", () => {
     states[activeId] = structuredClone(visualizers[activeId].defaultState);
     delete quizPicked[activeId];
+    hintsShown[activeId] = 1;
+    challengeOpen[activeId] = false;
     rebuildControls();
-    renderQuiz();
+    renderLearningCard();
     draw();
   });
 
-  document.getElementById("btn-prev").addEventListener("click", () => {
-    const idx = TOPICS.findIndex((t) => t.id === activeId);
-    selectTopic(TOPICS[(idx - 1 + TOPICS.length) % TOPICS.length].id);
+  document.getElementById("btn-share").addEventListener("click", () => {
+    syncHash();
+    const url = window.location.href;
+    const btn = document.getElementById("btn-share");
+    const done = () => {
+      btn.textContent = UI[lang].copied;
+      setTimeout(() => { btn.textContent = UI[lang].copyLink; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(() => { window.prompt("Copy link:", url); });
+    } else {
+      window.prompt("Copy link:", url);
+    }
   });
 
-  document.getElementById("btn-next").addEventListener("click", () => {
+  const goStep = (delta) => {
     const idx = TOPICS.findIndex((t) => t.id === activeId);
-    selectTopic(TOPICS[(idx + 1) % TOPICS.length].id);
+    selectTopic(TOPICS[(idx + delta + TOPICS.length) % TOPICS.length].id);
+  };
+  document.getElementById("btn-prev").addEventListener("click", () => goStep(-1));
+  document.getElementById("btn-next").addEventListener("click", () => goStep(1));
+
+  // Differentiated Learning Card Events
+  document.querySelectorAll(".learn-tab").forEach((b) =>
+    b.addEventListener("click", () => {
+      activeLearnTab = b.dataset.ltab;
+      renderLearningCard();
+    })
+  );
+  document.getElementById("btn-next-hint").addEventListener("click", () => {
+    hintsShown[activeId] = (hintsShown[activeId] || 1) + 1;
+    renderLearningCard();
+  });
+  document.getElementById("btn-reveal-challenge").addEventListener("click", () => {
+    challengeOpen[activeId] = !challengeOpen[activeId];
+    renderLearningCard();
+  });
+
+  // Teacher Classroom Keyboard Shortcuts (H=Hide, D=Demo, R=Reset, Left/Right=Topics)
+  window.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "h" || e.key === "H") { document.getElementById("btn-hide-ans").click(); }
+    else if (e.key === "d" || e.key === "D") { document.getElementById("btn-demo").click(); }
+    else if (e.key === "r" || e.key === "R") { document.getElementById("btn-reset").click(); }
+    else if (e.key === "ArrowLeft") { goStep(-1); }
+    else if (e.key === "ArrowRight") { goStep(1); }
   });
 
   // Mobile sidebar drawer
@@ -316,10 +434,11 @@
   window.addEventListener("resize", resizeCanvas);
 
   // Boot
+  syncHash();
   renderUIStatic();
   renderSidebar();
   renderHeaderMeta();
   rebuildControls();
-  renderQuiz();
+  renderLearningCard();
   resizeCanvas();
 })();

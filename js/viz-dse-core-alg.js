@@ -178,9 +178,14 @@
   // 3. Exponential & Logarithmic Functions (S4–S5)
   // ---------------------------------------------------------------------------
   V.dse_explog = {
-    defaultState: { a: 2 },
+    defaultState: { a: 2, view: "both" },
     controls(s, lang) {
       return (
+        segHTML(lang === "yue" ? "顯示圖形" : "Show Curves", "view", [
+          ["exp", "y = aˣ"],
+          ["log", "y = logₐx"],
+          ["both", lang === "yue" ? "同時對比" : "Both"],
+        ], s.view) +
         sliderHTML("el-a", lang === "yue" ? "底數 a" : "Base a", 0.3, 4, 0.1, s.a) +
         `<div class="btn-row">
           <button type="button" class="action-btn is-secondary" data-a="0.5">a = 0.5</button>
@@ -190,6 +195,7 @@
       );
     },
     bind(el, s, redraw, rebuild) {
+      el.querySelectorAll("[data-seg='view']").forEach((b) => b.addEventListener("click", () => { s.view = b.dataset.val; rebuild(); }));
       el.querySelector("#el-a").addEventListener("input", (e) => {
         s.a = parseFloat(e.target.value);
         if (Math.abs(s.a - 1) < 0.05) s.a = 1.1;
@@ -203,13 +209,17 @@
       const sc = Math.min(w / 11, h / 8.5), ox = w / 2, oy = h / 2;
       const xMin = -ox / sc, xMax = (w - ox) / sc;
       drawGrid(ctx, w, h, ox, oy, sc, xMin, xMax, (oy - h) / sc, oy / sc, { demo: opts.demo });
-      drawCurve(ctx, ox, oy, sc, xMin, xMax, (x) => x, C.teal, 1.8, true);
-      drawCurve(ctx, ox, oy, sc, xMin, xMax, (x) => Math.pow(a, x), C.cobalt, 2.8);
-      drawCurve(ctx, ox, oy, sc, 0.01, xMax, (x) => Math.log(x) / Math.log(a), C.coral, 2.8);
-      drawPoint(ctx, ox, oy - sc, C.cobalt, 6, "(0, 1)", -50, -10, opts.demo);
-      drawPoint(ctx, ox + sc, oy, C.coral, 6, "(1, 0)", 6, 16, opts.demo);
+      if (s.view === "both") drawCurve(ctx, ox, oy, sc, xMin, xMax, (x) => x, C.teal, 1.8, true);
+      if (s.view !== "log") {
+        drawCurve(ctx, ox, oy, sc, xMin, xMax, (x) => Math.pow(a, x), C.cobalt, 2.8);
+        drawPoint(ctx, ox, oy - sc, C.cobalt, 6, opts.hideAns ? "(0, ?)" : "(0, 1)", -50, -10, opts.demo);
+      }
+      if (s.view !== "exp") {
+        drawCurve(ctx, ox, oy, sc, 0.01, xMax, (x) => Math.log(x) / Math.log(a), C.coral, 2.8);
+        drawPoint(ctx, ox + sc, oy, C.coral, 6, opts.hideAns ? "(?, 0)" : "(1, 0)", 6, 16, opts.demo);
+      }
       return {
-        eqMain: `y = (${fmt(a, 1)})ˣ  ↔  y = log_${fmt(a, 1)}(x)`,
+        eqMain: s.view === "exp" ? `y = (${fmt(a, 1)})ˣ` : s.view === "log" ? `y = log_${fmt(a, 1)}(x)` : `y = (${fmt(a, 1)})ˣ  ↔  y = log_${fmt(a, 1)}(x)`,
         eqSub: a > 1 ? "Increasing (growth)" : "Decreasing (decay)",
         readouts: [
           [lang === "yue" ? "底數 a" : "Base a", fmt(a, 1)],
@@ -219,8 +229,8 @@
         ],
         note:
           lang === "yue"
-            ? `指數同對數互為反函數，所以兩條曲線一定沿住直線 y = x 對稱！a > 1 向上升，0 < a < 1 向下跌。`
-            : `Exponential and logarithmic functions are inverses, so they reflect across y = x. They always pass through (0, 1) and (1, 0).`,
+            ? `建議先分開睇 y = aˣ 同 y = logₐx，再撳「同時對比」睇佢哋沿住 y = x 互相對稱！`
+            : `Inspect y = aˣ and y = logₐx separately first, then switch to 'Both' to see their reflection across y = x.`,
       };
     },
   };
@@ -314,7 +324,7 @@
         s.type === "direct" ? s.k1 * x : s.type === "inverse" ? (s.k1 * 2) / x : s.type === "sq" ? s.k1 * 0.4 * x * x : s.k1 + s.k2 * x;
       drawCurve(ctx, ox, oy, sc, s.type === "inverse" ? 0.15 : 0, (w - ox) / sc, fn, C.cobalt, 2.8);
       const yv = fn(s.xSample);
-      drawPoint(ctx, ox + s.xSample * sc, oy - yv * sc, C.coral, 7, `(${fmt(s.xSample, 1)}, ${fmt(yv, 2)})`, 10, -14, opts.demo);
+      drawPoint(ctx, ox + s.xSample * sc, oy - yv * sc, C.coral, 7, opts.hideAns ? `(${fmt(s.xSample, 1)}, ?)` : `(${fmt(s.xSample, 1)}, ${fmt(yv, 2)})`, 10, -14, opts.demo);
       const eq = s.type === "direct" ? `y = ${fmt(s.k1, 1)}x` : s.type === "inverse" ? `y = ${fmt(s.k1 * 2, 1)} / x` : s.type === "sq" ? `y = ${fmt(s.k1 * 0.4, 2)}x²` : `y = ${fmt(s.k1, 1)}${signed(s.k2, 1)}x`;
       return {
         eqMain: eq,
@@ -443,6 +453,7 @@
       drawGrid(ctx, w, h, ox, oy, sc, xMin, xMax, (oy - h) / sc, oy / sc, { demo: opts.demo });
       drawCurve(ctx, ox, oy, sc, xMin, xMax, f, "#9aa3b2", 2, true);
       drawCurve(ctx, ox, oy, sc, xMin, xMax, (x) => s.A * f(x - s.h) + s.k, C.cobalt, 3);
+      drawPoint(ctx, ox + s.h * sc, oy - s.k * sc, C.coral, 6.5, opts.hideAns ? "(?, ?)" : `(${fmt(s.h, 1)}, ${fmt(s.k, 1)})`, 8, -14, opts.demo);
       return {
         eqMain: `y = ${fmt(s.A, 1)}·f(x${s.h >= 0 ? " − " : " + "}${fmt(Math.abs(s.h), 1)})${signed(s.k, 1)}`,
         eqSub: `f(x) = ${s.base === "quad" ? "x²" : s.base === "abs" ? "|x|" : "2 sin x"}`,

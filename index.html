@@ -87,9 +87,10 @@
               <p class="stage-subtitle" id="topic-subtitle"></p>
             </div>
             <div class="stage-buttons">
-              <button type="button" class="ghost-btn" id="btn-prev" title="Previous topic" aria-label="Previous topic">←</button>
-              <button type="button" class="ghost-btn" id="btn-next" title="Next topic" aria-label="Next topic">→</button>
-              <button type="button" class="ghost-btn" id="btn-reset" data-i18n="resetBtn">Reset</button>
+              <button type="button" class="ghost-btn" id="btn-prev" title="Previous topic (←)" aria-label="Previous topic">←</button>
+              <button type="button" class="ghost-btn" id="btn-next" title="Next topic (→)" aria-label="Next topic">→</button>
+              <button type="button" class="ghost-btn" id="btn-share" title="Copy direct link to this topic" data-i18n="copyLink">Copy Link</button>
+              <button type="button" class="ghost-btn" id="btn-reset" title="Reset (R)" data-i18n="resetBtn">Reset</button>
             </div>
           </div>
 
@@ -103,8 +104,8 @@
           </div>
         </section>
 
-        <!-- Controls + Readouts + Self-Study Check -->
-        <aside class="panel-card" aria-label="Controls and concept check">
+        <!-- Controls + Readouts + Differentiated Learning Card -->
+        <aside class="panel-card" aria-label="Controls and learning tools">
           <div class="equation-box">
             <span class="eq-label" data-i18n="liveFormulaLabel">Live Expression</span>
             <div class="eq-main" id="eq-main">—</div>
@@ -120,21 +121,44 @@
             <p class="note-text" id="note-text"></p>
           </div>
 
-          <div class="quiz-box" id="quiz-box">
-            <div class="quiz-head">
-              <strong class="quiz-title" data-i18n="quizTitle">Self-Study Quick Check</strong>
-              <span class="quiz-badge" id="quiz-status"></span>
+          <!-- Differentiated Learning Card: Hints (Support) | Quiz (Core) | Challenge (Extension) -->
+          <div class="learn-card" id="learn-card">
+            <div class="learn-tabs" role="tablist" aria-label="Learning support tabs">
+              <button type="button" role="tab" class="learn-tab is-active" data-ltab="hints" id="ltab-hints" data-i18n="tabHints">Hints</button>
+              <button type="button" role="tab" class="learn-tab" data-ltab="quiz" id="ltab-quiz" data-i18n="tabQuiz">Quick Check</button>
+              <button type="button" role="tab" class="learn-tab" data-ltab="challenge" id="ltab-challenge" data-i18n="tabChallenge">Challenge</button>
             </div>
-            <p class="quiz-question" id="quiz-question"></p>
-            <div class="quiz-options" id="quiz-options"></div>
-            <p class="quiz-feedback" id="quiz-feedback" hidden></p>
+
+            <!-- Panel 1: Lower-ability Progressive Hints -->
+            <div class="learn-pane" id="pane-hints">
+              <ol class="hint-list" id="hint-list"></ol>
+              <button type="button" class="action-btn is-secondary" id="btn-next-hint" style="width:100%">Show Next Hint</button>
+            </div>
+
+            <!-- Panel 2: Self-Study Quick Check -->
+            <div class="learn-pane" id="pane-quiz" hidden>
+              <div class="quiz-head">
+                <strong class="quiz-title" data-i18n="quizTitle">Self-Study Quick Check</strong>
+                <span class="quiz-badge" id="quiz-status"></span>
+              </div>
+              <p class="quiz-question" id="quiz-question"></p>
+              <div class="quiz-options" id="quiz-options"></div>
+              <p class="quiz-feedback" id="quiz-feedback" hidden></p>
+            </div>
+
+            <!-- Panel 3: Higher-ability Extension Challenge -->
+            <div class="learn-pane" id="pane-challenge" hidden>
+              <p class="quiz-question" id="challenge-question"></p>
+              <button type="button" class="action-btn is-secondary" id="btn-reveal-challenge" style="width:100%">Reveal Idea</button>
+              <p class="challenge-ans" id="challenge-ans" hidden></p>
+            </div>
           </div>
         </aside>
       </div>
 
       <footer class="site-footer">
         <p data-i18n="footerText">
-          HK Math Lab · Built for Hong Kong Junior Secondary (S1–S3) self-study &amp; classroom demo · Plain HTML, CSS &amp; Canvas JS.
+          HK Math Lab · Hong Kong S1–S3, HKDSE Core, M1 &amp; M2 bilingual visualizers · Plain HTML, CSS &amp; Canvas JS.
         </p>
       </footer>
     </main>
@@ -144,6 +168,7 @@
   <script src="js/core.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/i18n-dse.js"></script>
+  <script src="js/pedagogy.js"></script>
   <script src="js/viz-number.js"></script>
   <script src="js/viz-geometry.js"></script>
   <script src="js/viz-data.js"></script>
