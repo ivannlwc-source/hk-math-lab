@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HK Math Lab (S1–S3) · 香港初中數學互動視覺化</title>
+  <title>HK Math Lab (S1–S6) · HKDSE Core, M1 &amp; M2 互動數學</title>
   <meta
     name="description"
-    content="Complete bilingual (English &amp; Cantonese) interactive mathematics visualizers covering Hong Kong Junior Secondary S1–S3 curriculum — designed for self-study and classroom demonstration."
+    content="Complete bilingual (English &amp; Cantonese) interactive mathematics visualizers covering Hong Kong Secondary S1–S3, HKDSE Core (S4–S6), and Extended Parts M1 &amp; M2."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -58,11 +58,12 @@
           placeholder="Search topics..."
           aria-label="Search topics"
         />
-        <div class="grade-filters" role="group" aria-label="Filter by grade">
-          <button type="button" class="filter-chip is-active" data-grade="all">All</button>
-          <button type="button" class="filter-chip" data-grade="S1">S1</button>
-          <button type="button" class="filter-chip" data-grade="S2">S2</button>
-          <button type="button" class="filter-chip" data-grade="S3">S3</button>
+        <div class="grade-filters" role="group" aria-label="Filter by curriculum track">
+          <button type="button" class="filter-chip is-active" data-track="all">All</button>
+          <button type="button" class="filter-chip" data-track="jr">S1–S3</button>
+          <button type="button" class="filter-chip" data-track="core">Core</button>
+          <button type="button" class="filter-chip" data-track="m1">M1</button>
+          <button type="button" class="filter-chip" data-track="m2">M2</button>
         </div>
       </div>
       <nav class="topic-list" id="topic-list" aria-label="Curriculum list"></nav>
@@ -142,9 +143,15 @@
   <!-- Plain script tags so the site works both double-clicked locally (file://) and on GitHub Pages -->
   <script src="js/core.js"></script>
   <script src="js/i18n.js"></script>
+  <script src="js/i18n-dse.js"></script>
   <script src="js/viz-number.js"></script>
   <script src="js/viz-geometry.js"></script>
   <script src="js/viz-data.js"></script>
+  <script src="js/viz-dse-core-alg.js"></script>
+  <script src="js/viz-dse-core-geo.js"></script>
+  <script src="js/viz-dse-core-data.js"></script>
+  <script src="js/viz-dse-m1.js"></script>
+  <script src="js/viz-dse-m2.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

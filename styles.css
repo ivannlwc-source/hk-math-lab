@@ -239,8 +239,8 @@ select {
 
 .grade-filters {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.3rem;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.25rem;
 }
 
 .filter-chip {
@@ -248,11 +248,12 @@ select {
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--ink-muted);
-  font-size: 0.74rem;
+  font-size: 0.71rem;
   font-weight: 600;
-  padding: 0.3rem 0.25rem;
+  padding: 0.3rem 0.15rem;
   border-radius: 7px;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .filter-chip.is-active {

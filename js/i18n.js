@@ -3,16 +3,21 @@
 window.HKMath = window.HKMath || {};
 
 window.HKMath.STRANDS = {
-  number: { en: "Number & Algebra", yue: "數與代數" },
-  geometry: { en: "Measures, Shape & Space", yue: "度量、圖形與空間" },
-  data: { en: "Data Handling", yue: "數據處理" },
+  number: { en: "S1–S3 · Number & Algebra", yue: "初中 · 數與代數" },
+  geometry: { en: "S1–S3 · Shape, Space & Measures", yue: "初中 · 度量、圖形與空間" },
+  data: { en: "S1–S3 · Data Handling", yue: "初中 · 數據處理" },
+  core_alg: { en: "HKDSE Core · Number & Algebra", yue: "必修部分 · 數與代數" },
+  core_geo: { en: "HKDSE Core · Shape & Space", yue: "必修部分 · 圖形與空間" },
+  core_data: { en: "HKDSE Core · Data Handling", yue: "必修部分 · 數據處理" },
+  m1: { en: "Extended M1 · Calculus & Stats", yue: "延伸 M1 · 微積分與統計" },
+  m2: { en: "Extended M2 · Algebra & Calculus", yue: "延伸 M2 · 代數與微積分" },
 };
 
 window.HKMath.UI = {
   en: {
     brandTitle: "HK Math Lab",
-    brandSub: "S1–S3 · 16 Interactive Topics",
-    searchPlaceholder: "Search topics (e.g. Pythagoras)...",
+    brandSub: "S1–S6 · Core, M1 & M2 (41 Topics)",
+    searchPlaceholder: "Search 41 topics (e.g. Poisson, Matrix)...",
     allGrades: "All",
     hideValues: "Hide Values",
     showValues: "Show Values",
@@ -25,12 +30,12 @@ window.HKMath.UI = {
     quizRight: "Correct!",
     quizWrong: "Try again",
     footerText:
-      "HK Math Lab · Built for Hong Kong Junior Secondary (S1–S3) self-study & classroom demo · Plain HTML, CSS & Canvas JS.",
+      "HK Math Lab · Hong Kong S1–S3, HKDSE Core, M1 & M2 bilingual visualizers · Plain HTML, CSS & Canvas JS.",
   },
   yue: {
     brandTitle: "HK Math Lab · 數學實驗室",
-    brandSub: "中一至中三 · 16 個互動課題",
-    searchPlaceholder: "搜尋課題（例如：畢氏定理）...",
+    brandSub: "中一至中六 · 必修、M1 及 M2（41 個課題）",
+    searchPlaceholder: "搜尋 41 個課題（如：矩陣、泊松）...",
     allGrades: "全部",
     hideValues: "遮蓋答案",
     showValues: "顯示答案",
@@ -43,7 +48,7 @@ window.HKMath.UI = {
     quizRight: "答啱咗！",
     quizWrong: "再試吓",
     footerText:
-      "HK Math Lab · 專為香港初中 (中一至中三) 自學同課堂示範設計 · 純 HTML、CSS 及 Canvas JS。",
+      "HK Math Lab · 專為香港中一至中六、HKDSE 必修、M1 及 M2 自學同課堂示範設計 · 純 HTML、CSS 及 Canvas JS。",
   },
 };
 

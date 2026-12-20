@@ -6,7 +6,7 @@
 
   let lang = "en";
   let activeId = TOPICS[0].id;
-  let gradeFilter = "all";
+  let trackFilter = "all";
   let searchQuery = "";
   let demoMode = false;
   let hideAns = false;
@@ -68,20 +68,21 @@
       b.classList.toggle("is-active", b.dataset.lang === lang)
     );
     document.querySelectorAll(".filter-chip").forEach((b) => {
-      b.classList.toggle("is-active", b.dataset.grade === gradeFilter);
-      if (b.dataset.grade === "all") b.textContent = u.allGrades;
+      b.classList.toggle("is-active", b.dataset.track === trackFilter);
+      if (b.dataset.track === "all") b.textContent = u.allGrades;
     });
   }
 
   function renderSidebar() {
     const q = searchQuery.trim().toLowerCase();
     const filtered = TOPICS.filter((t) => {
-      const matchGrade = gradeFilter === "all" || t.grade.includes(gradeFilter);
-      const hay = `${t.title.en} ${t.title.yue} ${t.short.en} ${t.short.yue} ${t.grade}`.toLowerCase();
-      return matchGrade && (!q || hay.includes(q));
+      const tk = t.track || "jr";
+      const matchTrack = trackFilter === "all" || tk === trackFilter;
+      const hay = `${t.title.en} ${t.title.yue} ${t.short.en} ${t.short.yue} ${t.grade} ${tk}`.toLowerCase();
+      return matchTrack && (!q || hay.includes(q));
     });
 
-    const strandKeys = ["number", "geometry", "data"];
+    const strandKeys = ["number", "geometry", "data", "core_alg", "core_geo", "core_data", "m1", "m2"];
     const html = strandKeys
       .map((sk) => {
         const items = filtered.filter((t) => t.strand === sk);
@@ -261,7 +262,7 @@
 
   document.querySelectorAll(".filter-chip").forEach((b) =>
     b.addEventListener("click", () => {
-      gradeFilter = b.dataset.grade;
+      trackFilter = b.dataset.track;
       renderUIStatic();
       renderSidebar();
     })
